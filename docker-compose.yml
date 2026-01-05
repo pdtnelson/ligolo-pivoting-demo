@@ -1,0 +1,71 @@
+services:
+  foothold_server:
+    build: .
+    container_name: foothold_server
+    ports:
+      - "2222:22"
+    networks:
+      foothold_net:
+        ipv4_address: 10.0.1.10
+      internal_net_1:
+        ipv4_address: 10.0.2.10
+
+  # Subnet 1 - Internal Network Hosts (4 of them to "scan")
+  internal-net-host-1:
+    build: .
+    container_name: internal-net-host-1
+    networks:
+      internal_net_1:
+        ipv4_address: 10.0.2.20
+  internal-net-host-2:
+    build: .
+    container_name: internal-net-host-2
+    networks:
+      internal_net_1:
+        ipv4_address: 10.0.2.30
+  internal-net-host-3:
+    build: .
+    container_name: internal-net-host-3
+    networks:
+      internal_net_1:
+        ipv4_address: 10.0.2.40
+  pivot-net-host-1:
+    build: .
+    container_name: pivot-net-host-1
+    cap_add:
+      - NET_ADMIN  # Needed if you want to mess with routing tables
+    networks:
+      internal_net_1:
+        ipv4_address: 10.0.2.50
+      internal_net_2:
+        ipv4_address: 10.0.3.50
+
+  # Subnet 2 - "Protected" Internal Network Hosts (2 of them to "scan")
+  protected-net-host-1:
+    build: .
+    container_name: protected-net-host-1
+    networks:
+      internal_net_2:
+        ipv4_address: 10.0.3.10
+  protected-net-host-2:
+    build: .
+    container_name: protected-net-host-2
+    networks:
+      internal_net_2:
+        ipv4_address: 10.0.3.20
+
+networks:
+  foothold_net:
+    ipam:
+      config:
+        - subnet: 10.0.1.0/24
+  internal_net_1:
+    driver: ipvlan
+    ipam:
+      config:
+        - subnet: 10.0.2.0/24
+  internal_net_2:
+    driver: ipvlan
+    ipam:
+      config:
+        - subnet: 10.0.3.0/24
